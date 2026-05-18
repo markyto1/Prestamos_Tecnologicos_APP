@@ -1,0 +1,9 @@
+:host {
+  display: block;
+}
+
+main {
+  margin-top: 56px;
+  padding: 24px 32px;
+  box-sizing: border-box;
+}
