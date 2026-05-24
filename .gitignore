@@ -1,0 +1,20 @@
+# Entornos virtuales
+.venv/
+.env
+Prestamos_Tecnologicos_API/.venv/
+
+# Django
+Prestamos_Tecnologicos_API/**/__pycache__/
+Prestamos_Tecnologicos_API/**/*.pyc
+Prestamos_Tecnologicos_API/**/migrations/__pycache__/
+
+# Angular
+Prestamos_Tecnologicos_WEB/node_modules/
+Prestamos_Tecnologicos_WEB/dist/
+Prestamos_Tecnologicos_WEB/.angular/
+
+# Base de datos
+postgres_data/
+
+# VS Code
+.vscode/
