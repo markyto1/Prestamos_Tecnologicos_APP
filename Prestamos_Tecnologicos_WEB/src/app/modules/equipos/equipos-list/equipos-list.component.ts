@@ -30,7 +30,7 @@ import { EquiposService } from '../../../core/services/equipos.service';
               <td>{{ equipo.categoria_nombre || 'Sin categoría' }}</td>
               <td>{{ equipo.stock ?? 0 }}</td>
               <td>{{ equipo.prestados ?? 0 }}</td>
-              <td><span class="badge" [class.badge-success]="equipo.estado === 'disponible'" [class.badge-warning]="equipo.estado !== 'disponible'">{{ equipo.estado === 'disponible' ? 'Disponible' : equipo.estado === 'prestado' ? 'Prestado' : equipo.estado === 'mantenimiento' ? 'En mantenimiento' : 'Dado de baja' }}</span></td>
+              <td><span class="badge" [class.badge-success]="equipo.estado === 'disponible'" [class.badge-warning]="equipo.estado !== 'disponible'">{{ equipo.estado === 'disponible' ? 'Disponible' : 'No disponible' }}</span></td>
               <td><div class="actions acciones-col"><button class="btn btn-secondary btn-accion" (click)="editar(equipo.id!)">Editar</button><button class="btn btn-danger btn-accion" (click)="pedirEliminar(equipo)">Eliminar</button></div></td>
             </tr>
           </tbody>

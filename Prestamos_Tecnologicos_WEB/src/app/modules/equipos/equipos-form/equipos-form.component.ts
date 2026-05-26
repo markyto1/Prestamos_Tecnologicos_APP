@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgForm } from '@angular/forms';
 
 import { Categoria } from '../../../core/models/categoria.model';
 import { Equipo } from '../../../core/models/equipo.model';
@@ -13,7 +14,7 @@ import { EquiposService } from '../../../core/services/equipos.service';
       <div class="toolbar"><div><h2 class="section-title">{{ esEdicion ? 'Editar equipo' : 'Nuevo equipo' }}</h2></div><a class="btn btn-ghost" routerLink="/equipos">Volver</a></div>
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
-      <form (ngSubmit)="guardar()">
+      <form #form="ngForm" (ngSubmit)="guardar(form)">
         <div class="form-grid">
           <div class="campo-grupo">
             <label>Nombre del equipo</label>
@@ -30,7 +31,7 @@ import { EquiposService } from '../../../core/services/equipos.service';
           </div>
           <div class="campo-grupo"><label>Categoría</label>
             <div class="campo-autocomplete">
-              <input type="text" class="input-autocomplete" [(ngModel)]="terminoCategoria" name="terminoCategoria" (input)="filtrarCategorias($any($event.target).value)" (blur)="cerrarDropdown()" placeholder="Escribe para buscar una categoría..." autocomplete="off" />
+              <input type="text" class="input-autocomplete" [(ngModel)]="terminoCategoria" name="terminoCategoria" (focus)="abrirDropdownCategorias()" (click)="abrirDropdownCategorias()" (input)="filtrarCategorias($any($event.target).value)" (blur)="cerrarDropdown()" placeholder="Escribe para buscar una categoría..." autocomplete="off" />
               <ul class="dropdown-lista" *ngIf="categoriasFiltradas.length > 0 && mostrarDropdownCat">
                 <li *ngFor="let cat of categoriasFiltradas" (mousedown)="seleccionarCategoria(cat)" class="dropdown-item">{{ cat.nombre }}</li>
               </ul>
@@ -39,19 +40,13 @@ import { EquiposService } from '../../../core/services/equipos.service';
             </div>
           </div>
           <div class="campo-grupo"><label>Estado</label>
-            <select class="input-campo" [(ngModel)]="modelo.estado" name="estado" required [class.invalido]="intentoGuardar && !modelo.estado" [class.valido]="!!modelo.estado">
-              <option value="" disabled>-- Selecciona un estado --</option>
-              <option value="disponible">Disponible</option>
-              <option value="prestado">Prestado</option>
-              <option value="mantenimiento">En mantenimiento</option>
-              <option value="dado_de_baja">Dado de baja</option>
-            </select>
-            <span class="mensaje-error" *ngIf="intentoGuardar && !modelo.estado">El estado es obligatorio.</span>
+            <input class="input-campo" [value]="textoEstado()" readonly />
+            <small class="helper">Se calcula automáticamente: si el stock es 0, el estado será No disponible.</small>
           </div>
           <div class="campo-grupo" style="grid-column: 1 / -1;"><label>Descripción</label><textarea class="input-campo" [(ngModel)]="modelo.descripcion" name="descripcion" rows="4" placeholder="Ingresa una descripción (opcional)"></textarea></div>
             <div class="campo-grupo">
               <label>Stock</label>
-              <input class="input-campo" type="number" min="0" [(ngModel)]="modelo.stock" name="stock" />
+              <input class="input-campo" type="number" min="0" [(ngModel)]="modelo.stock" name="stock" (ngModelChange)="actualizarEstadoPorStock()" />
               <small class="helper">Cantidad total disponible en inventario.</small>
             </div>
         </div>
@@ -61,7 +56,7 @@ import { EquiposService } from '../../../core/services/equipos.service';
   `,
 })
 export class EquiposFormComponent implements OnInit {
-  modelo: Equipo = { nombre: '', codigo_serial: '', categoria: null, estado: '' as Equipo['estado'], descripcion: '', stock: 1 };
+  modelo: Equipo = { nombre: '', codigo_serial: '', categoria: null, estado: 'disponible', descripcion: '', stock: 1 };
   categorias: Categoria[] = [];
 
   // Autocomplete state
@@ -97,6 +92,7 @@ export class EquiposFormComponent implements OnInit {
           this.service.obtener(this.id).subscribe({
             next: (equipo) => {
               this.modelo = equipo;
+              this.actualizarEstadoPorStock();
               if (equipo.categoria) {
                 const found = this.todasLasCategorias.find(c => c.id === equipo.categoria);
                 if (found) {
@@ -117,7 +113,12 @@ export class EquiposFormComponent implements OnInit {
     this.categoriaSeleccionada = null;
     this.mostrarDropdownCat = true;
     const t = termino.toLowerCase().trim();
-    this.categoriasFiltradas = !t ? [] : this.todasLasCategorias.filter(c => c.nombre.toLowerCase().includes(t));
+    this.categoriasFiltradas = !t ? [...this.todasLasCategorias] : this.todasLasCategorias.filter(c => c.nombre.toLowerCase().includes(t));
+  }
+
+  abrirDropdownCategorias() {
+    this.mostrarDropdownCat = true;
+    this.filtrarCategorias(this.terminoCategoria);
   }
 
   seleccionarCategoria(cat: Categoria) {
@@ -140,8 +141,9 @@ export class EquiposFormComponent implements OnInit {
     this.service.verificarSerial(this.modelo.codigo_serial, this.id).subscribe({ next: (existe) => (this.serialDuplicado = existe), error: () => (this.serialDuplicado = false) });
   }
 
-  guardar(): void {
+  guardar(form?: NgForm): void {
     this.intentoGuardar = true;
+    this.actualizarEstadoPorStock();
 
     if (this.serialDuplicado) {
       this.mensajeError = 'Corrige el serial antes de guardar.';
@@ -155,7 +157,17 @@ export class EquiposFormComponent implements OnInit {
 
     const peticion = this.esEdicion && this.id ? this.service.actualizar(this.id, this.modelo) : this.service.crear(this.modelo);
     peticion.subscribe({
-      next: () => (this.mensajeExito = this.esEdicion ? 'Equipo actualizado correctamente.' : 'Equipo creado correctamente.'),
+      next: () => {
+        this.mensajeExito = this.esEdicion ? 'Equipo actualizado correctamente.' : 'Equipo creado correctamente.';
+        this.mensajeError = '';
+        if (!this.esEdicion && form) {
+          this.modelo = { nombre: '', codigo_serial: '', categoria: null, estado: 'disponible', descripcion: '', stock: 1 };
+          this.categoriaSeleccionada = null;
+          this.terminoCategoria = '';
+          form.resetForm(this.modelo);
+          this.intentoGuardar = false;
+        }
+      },
       error: (err) => {
         // Backend duplicate serial capture
         const msg = err?.error && typeof err.error === 'object' ? JSON.stringify(err.error) : String(err?.message ?? err);
@@ -186,7 +198,14 @@ export class EquiposFormComponent implements OnInit {
       this.serialFormatoInvalido() ||
       this.serialDuplicado ||
       !this.categoriaSeleccionada ||
-      !this.modelo.estado ||
       (this.modelo.stock == null || this.modelo.stock < 0);
+  }
+
+  actualizarEstadoPorStock(): void {
+    this.modelo.estado = (this.modelo.stock ?? 0) > 0 ? 'disponible' : 'no_disponible';
+  }
+
+  textoEstado(): string {
+    return this.modelo.estado === 'disponible' ? 'Disponible' : 'No disponible';
   }
 }

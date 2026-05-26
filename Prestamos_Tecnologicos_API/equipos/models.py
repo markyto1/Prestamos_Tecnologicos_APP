@@ -5,15 +5,11 @@ from categorias.models import Categoria
 
 class Equipo(models.Model):
     ESTADO_DISPONIBLE = 'disponible'
-    ESTADO_PRESTADO = 'prestado'
-    ESTADO_MANTENIMIENTO = 'mantenimiento'
-    ESTADO_DADO_DE_BAJA = 'dado_de_baja'
+    ESTADO_NO_DISPONIBLE = 'no_disponible'
 
     ESTADO_CHOICES = [
         (ESTADO_DISPONIBLE, 'Disponible'),
-        (ESTADO_PRESTADO, 'Prestado'),
-        (ESTADO_MANTENIMIENTO, 'Mantenimiento'),
-        (ESTADO_DADO_DE_BAJA, 'Dado de baja'),
+        (ESTADO_NO_DISPONIBLE, 'No disponible'),
     ]
 
     nombre = models.CharField(max_length=100)

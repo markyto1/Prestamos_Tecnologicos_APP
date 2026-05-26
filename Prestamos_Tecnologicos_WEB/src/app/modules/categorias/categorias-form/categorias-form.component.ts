@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgForm } from '@angular/forms';
 
 import { Categoria } from '../../../core/models/categoria.model';
 import { CategoriasService } from '../../../core/services/categorias.service';
@@ -14,7 +15,7 @@ import { CategoriasService } from '../../../core/services/categorias.service';
       </div>
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
-      <form (ngSubmit)="guardar()">
+      <form #form="ngForm" (ngSubmit)="guardar(form)">
         <div class="form-grid">
           <div class="field"><label>Nombre</label><input [(ngModel)]="modelo.nombre" name="nombre" required></div>
           <div class="field"><label>Descripción</label><textarea [(ngModel)]="modelo.descripcion" name="descripcion" rows="4" placeholder="Ingresa una descripción (opcional)"></textarea></div>
@@ -39,8 +40,18 @@ export class CategoriasFormComponent implements OnInit {
       this.service.obtener(this.id).subscribe({ next: (categoria) => (this.modelo = categoria), error: () => (this.mensajeError = 'No fue posible cargar la categoría.') });
     }
   }
-  guardar(): void {
+  guardar(form?: NgForm): void {
     const peticion = this.esEdicion && this.id ? this.service.actualizar(this.id, this.modelo) : this.service.crear(this.modelo);
-    peticion.subscribe({ next: () => (this.mensajeExito = this.esEdicion ? 'Categoría actualizada correctamente.' : 'Categoría creada correctamente.'), error: () => (this.mensajeError = 'No fue posible guardar la categoría.') });
+    peticion.subscribe({
+      next: () => {
+        this.mensajeExito = this.esEdicion ? 'Categoría actualizada correctamente.' : 'Categoría creada correctamente.';
+        this.mensajeError = '';
+        if (!this.esEdicion && form) {
+          this.modelo = { nombre: '', descripcion: '' };
+          form.resetForm(this.modelo);
+        }
+      },
+      error: () => (this.mensajeError = 'No fue posible guardar la categoría.'),
+    });
   }
 }

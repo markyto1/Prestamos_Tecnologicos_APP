@@ -67,7 +67,7 @@ class PrestamoViewSet(ModelViewSet):
 
             # decrement stock and update estado
             equipo.stock = max(0, equipo.stock - 1)
-            equipo.estado = equipo.ESTADO_PRESTADO if equipo.stock == 0 else equipo.ESTADO_DISPONIBLE
+            equipo.estado = equipo.ESTADO_NO_DISPONIBLE if equipo.stock == 0 else equipo.ESTADO_DISPONIBLE
             equipo.save(update_fields=['stock', 'estado'])
 
         return Response(self.get_serializer(prestamo).data, status=status.HTTP_201_CREATED)
@@ -95,7 +95,7 @@ class PrestamoViewSet(ModelViewSet):
             equipo = prestamo.equipo
             # increment stock and update estado
             equipo.stock = (equipo.stock or 0) + 1
-            equipo.estado = equipo.ESTADO_DISPONIBLE if equipo.stock > 0 else equipo.estado
+            equipo.estado = equipo.ESTADO_DISPONIBLE if equipo.stock > 0 else equipo.ESTADO_NO_DISPONIBLE
             equipo.save(update_fields=['stock', 'estado'])
 
         prestamo.refresh_from_db()

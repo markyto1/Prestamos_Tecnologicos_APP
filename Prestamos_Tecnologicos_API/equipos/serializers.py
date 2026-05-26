@@ -4,7 +4,6 @@ from rest_framework import serializers
 
 from categorias.serializers import CategoriaSerializer
 from .models import Equipo
-from rest_framework import serializers
 
 
 class EquipoSerializer(serializers.ModelSerializer):
@@ -32,6 +31,15 @@ class EquipoSerializer(serializers.ModelSerializer):
         if not re.match(r'^[a-zA-Z0-9\-]+$', value):
             raise serializers.ValidationError('El serial solo puede contener letras, números y guiones.')
         return value
+
+    def create(self, validated_data):
+        validated_data['estado'] = Equipo.ESTADO_DISPONIBLE if (validated_data.get('stock', 0) or 0) > 0 else Equipo.ESTADO_NO_DISPONIBLE
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        stock = validated_data.get('stock', instance.stock)
+        validated_data['estado'] = Equipo.ESTADO_DISPONIBLE if (stock or 0) > 0 else Equipo.ESTADO_NO_DISPONIBLE
+        return super().update(instance, validated_data)
 
     def get_prestados(self, obj):
         # Count active loans for this equipment

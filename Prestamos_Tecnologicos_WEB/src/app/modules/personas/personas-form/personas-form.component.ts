@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgForm } from '@angular/forms';
 
 import { Persona } from '../../../core/models/persona.model';
 import { PersonasService } from '../../../core/services/personas.service';
@@ -19,7 +20,7 @@ import { PersonasService } from '../../../core/services/personas.service';
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
 
-      <form (ngSubmit)="guardar()">
+      <form #form="ngForm" (ngSubmit)="guardar(form)">
         <div class="form-grid">
           <div class="campo-grupo">
             <label>Código</label>
@@ -120,7 +121,7 @@ export class PersonasFormComponent implements OnInit {
     }
   }
 
-  guardar(): void {
+  guardar(form?: NgForm): void {
     this.intentoGuardar = true;
     if (this.formularioInvalido()) {
       return;
@@ -132,6 +133,7 @@ export class PersonasFormComponent implements OnInit {
         this.mensajeExito = this.esEdicion ? 'Persona actualizada correctamente.' : 'Persona creada correctamente.';
         this.mensajeError = '';
         if (!this.esEdicion) {
+          // reset model values
           this.modelo = {
             codigo: '',
             nombre: '',
@@ -142,6 +144,12 @@ export class PersonasFormComponent implements OnInit {
             tipo_persona: '' as Persona['tipo_persona'],
             activo: true,
           };
+          // reset form state so fields appear normal (pristine/untouched)
+          if (form) {
+            form.resetForm(this.modelo);
+          }
+          // clear intentoGuardar so validation styles disappear
+          this.intentoGuardar = false;
         }
       },
       error: () => (this.mensajeError = 'No fue posible guardar la persona.'),

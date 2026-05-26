@@ -1,5 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
+import { NgForm } from '@angular/forms';
 import { forkJoin } from 'rxjs';
 
 import { Equipo } from '../../../core/models/equipo.model';
@@ -16,12 +17,12 @@ import { PrestamosService } from '../../../core/services/prestamos.service';
       <div class="toolbar"><div><h2 class="section-title">{{ esEdicion ? 'Editar préstamo' : 'Nuevo préstamo' }}</h2><div class="helper">{{ esEdicion ? 'Solo se pueden modificar la fecha esperada de devolución y las observaciones.' : 'Complete la persona, el equipo y la fecha esperada de devolución.' }}</div></div><a class="btn btn-ghost" routerLink="/prestamos">Volver</a></div>
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
-      <form (ngSubmit)="guardar()">
+      <form #form="ngForm" (ngSubmit)="guardar(form)">
         <div class="form-grid">
           <ng-container *ngIf="!esEdicion; else edicionPrestamo">
             <div class="campo-grupo"><label>Persona (código)</label>
               <div class="campo-autocomplete">
-                <input type="text" class="input-autocomplete" [(ngModel)]="terminoPersona" name="terminoPersona" (input)="filtrarPersonas($any($event.target).value)" (blur)="cerrarDropdownPersona()" placeholder="Escribe el código de la persona..." autocomplete="off" />
+                <input type="text" class="input-autocomplete" [(ngModel)]="terminoPersona" name="terminoPersona" (focus)="abrirDropdownPersonas()" (click)="abrirDropdownPersonas()" (input)="filtrarPersonas($any($event.target).value)" (blur)="cerrarDropdownPersona()" placeholder="Escribe el código de la persona..." autocomplete="off" />
                 <ul class="dropdown-lista" *ngIf="personasFiltradas.length > 0 && mostrarDropdownPersona">
                   <li *ngFor="let p of personasFiltradas" (mousedown)="seleccionarPersona(p)" class="dropdown-item">{{ p.codigo }} — {{ p.nombre }} {{ p.apellido }}</li>
                 </ul>
@@ -35,7 +36,7 @@ import { PrestamosService } from '../../../core/services/prestamos.service';
 
             <div class="campo-grupo"><label>Equipo</label>
               <div class="campo-autocomplete">
-                <input type="text" class="input-autocomplete" [(ngModel)]="terminoEquipo" name="terminoEquipo" (input)="filtrarEquipos($any($event.target).value)" (blur)="cerrarDropdownEquipo()" placeholder="Escribe el nombre o serial del equipo..." autocomplete="off" />
+                <input type="text" class="input-autocomplete" [(ngModel)]="terminoEquipo" name="terminoEquipo" (focus)="abrirDropdownEquipos()" (click)="abrirDropdownEquipos()" (input)="filtrarEquipos($any($event.target).value)" (blur)="cerrarDropdownEquipo()" placeholder="Escribe el nombre o serial del equipo..." autocomplete="off" />
                 <ul class="dropdown-lista" *ngIf="equiposFiltrados.length > 0 && mostrarDropdownEquipo">
                   <li *ngFor="let e of equiposFiltrados" (mousedown)="seleccionarEquipo(e)" class="dropdown-item">{{ e.nombre }} ({{ e.codigo_serial }})</li>
                 </ul>
@@ -145,7 +146,12 @@ export class PrestamosFormComponent implements OnInit {
     this.personaSeleccionada = null;
     this.mostrarDropdownPersona = true;
     const t = termino.trim();
-    this.personasFiltradas = !t ? [] : this.todasLasPersonas.filter(p => (p.codigo ?? '').includes(t));
+    this.personasFiltradas = !t ? [...this.todasLasPersonas] : this.todasLasPersonas.filter(p => (p.codigo ?? '').includes(t));
+  }
+
+  abrirDropdownPersonas() {
+    this.mostrarDropdownPersona = true;
+    this.filtrarPersonas(this.terminoPersona);
   }
 
   seleccionarPersona(persona: Persona) {
@@ -166,9 +172,14 @@ export class PrestamosFormComponent implements OnInit {
     this.equipoSeleccionado = null;
     this.mostrarDropdownEquipo = true;
     const t = termino.toLowerCase().trim();
-    this.equiposFiltrados = !t ? [] : this.todosLosEquipos
+    this.equiposFiltrados = this.todosLosEquipos
       .filter(e => e.estado === 'disponible')
-      .filter(e => (e.nombre ?? '').toLowerCase().includes(t) || (e.codigo_serial ?? '').toLowerCase().includes(t));
+      .filter(e => !t || (e.nombre ?? '').toLowerCase().includes(t) || (e.codigo_serial ?? '').toLowerCase().includes(t));
+  }
+
+  abrirDropdownEquipos() {
+    this.mostrarDropdownEquipo = true;
+    this.filtrarEquipos(this.terminoEquipo);
   }
 
   seleccionarEquipo(equipo: Equipo) {
@@ -185,7 +196,7 @@ export class PrestamosFormComponent implements OnInit {
     if (!this.equipoSeleccionado) { this.terminoEquipo = ''; }
   }
 
-  guardar(): void {
+  guardar(form?: NgForm): void {
     this.intentoGuardar = true;
 
     if (!this.esEdicion) {
@@ -218,6 +229,10 @@ export class PrestamosFormComponent implements OnInit {
         if (!this.esEdicion) {
           this.modelo = { persona: 0, equipo: 0, fecha_devolucion_esperada: '', fecha_devolucion_real: null, estado: 'activo', observaciones: '' };
           this.personaSeleccionada = null; this.equipoSeleccionado = null; this.terminoPersona = ''; this.terminoEquipo = '';
+          if (form) {
+            form.resetForm(this.modelo);
+          }
+          this.intentoGuardar = false;
         }
       },
       error: () => (this.mensajeError = 'No fue posible guardar el préstamo.'),

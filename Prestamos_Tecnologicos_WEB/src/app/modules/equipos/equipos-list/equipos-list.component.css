@@ -9,42 +9,48 @@ table {
   table-layout: fixed;
 }
 
-th:nth-child(1) { width: 24%; }
-th:nth-child(2) { width: 22%; }
-th:nth-child(3) { width: 22%; }
-th:nth-child(4) { width: 14%; }
-th:nth-child(5) { width: 18%; }
+th:nth-child(1) { width: 18%; }
+th:nth-child(2) { width: 15%; }
+th:nth-child(3) { width: 15%; }
+th:nth-child(4) { width: 8%; }
+th:nth-child(5) { width: 10%; }
+th:nth-child(6) { width: 12%; }
+th:nth-child(7) { width: 22%; }
 
 th,
 td {
-  padding: 12px 8px;
+  padding: 8px 6px;
   vertical-align: middle;
   word-wrap: break-word;
   white-space: normal;
-  font-size: 0.88rem;
+  font-size: 0.84rem;
 }
 
 th {
-  padding: 10px 8px;
+  padding: 8px 6px;
   text-align: left;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
   white-space: nowrap;
 }
 
 .acciones-col {
   display: flex;
-  flex-wrap: nowrap;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: 6px;
   align-items: center;
 }
 
 .btn-accion {
-  padding: 5px 10px;
-  font-size: 0.78rem;
-  border-radius: 20px;
+  padding: 4px 9px;
+  font-size: 0.74rem;
+  border-radius: 16px;
   white-space: nowrap;
   cursor: pointer;
   border: none;
   font-weight: 600;
+}
+
+td:nth-child(7) {
+  overflow-wrap: anywhere;
 }

@@ -7,7 +7,7 @@ export interface Equipo {
   categoria: number | null;
   categoria_nombre?: string;
   categoria_detalle?: Categoria;
-  estado: 'disponible' | 'prestado' | 'mantenimiento' | 'dado_de_baja';
+  estado: 'disponible' | 'no_disponible';
   descripcion?: string | null;
   fecha_registro?: string;
   stock?: number;

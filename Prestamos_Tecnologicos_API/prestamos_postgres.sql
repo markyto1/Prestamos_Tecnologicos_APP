@@ -35,7 +35,7 @@ CREATE TABLE equipos (
 	categoria_id INTEGER REFERENCES categorias(id) ON DELETE SET NULL,
 	stock INTEGER NOT NULL DEFAULT 1,
 	estado VARCHAR(20) NOT NULL DEFAULT 'disponible'
-		CHECK (estado IN ('disponible', 'prestado', 'mantenimiento', 'dado_de_baja')),
+		CHECK (estado IN ('disponible', 'no_disponible')),
 	descripcion TEXT,
 	fecha_registro TIMESTAMP DEFAULT NOW()
 );
@@ -75,9 +75,9 @@ INSERT INTO categorias (nombre, descripcion) VALUES
 
 INSERT INTO equipos (nombre, codigo_serial, categoria_id, stock, estado, descripcion) VALUES
 ('Portatil Lenovo ThinkPad', 'SER-PT-001', 1, 5, 'disponible', 'Equipo para prestamos de corto plazo'),
-('Tablet Samsung Tab A', 'SER-TB-002', 2, 2, 'prestado', 'Tablet para actividades de clase'),
+('Tablet Samsung Tab A', 'SER-TB-002', 2, 0, 'prestado', 'Tablet para actividades de clase'),
 ('Cargador Universal', 'SER-AC-003', 3, 10, 'disponible', 'Cargador con varios conectores'),
-('Proyector Epson', 'SER-PR-004', 4, 1, 'mantenimiento', 'Proyector para sala de reuniones');
+('Proyector Epson', 'SER-PR-004', 4, 1, 'disponible', 'Proyector para sala de reuniones');
 
 INSERT INTO prestamos (persona_id, equipo_id, fecha_prestamo, fecha_devolucion_esperada, fecha_devolucion_real, estado, observaciones) VALUES
 (1, 2, NOW() - INTERVAL '2 days', CURRENT_DATE + INTERVAL '5 days', NULL, 'activo', 'Prestamo para actividad de aula'),
