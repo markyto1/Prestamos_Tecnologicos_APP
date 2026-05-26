@@ -11,25 +11,25 @@ import { CategoriasService } from '../../../core/services/categorias.service';
     <section class="surface panel card-principal">
       <div class="toolbar">
         <div>
-          <h2 class="section-title">Categorias</h2>
-          <div class="helper">Clasificacion de equipos tecnologicos.</div>
+          <h2 class="section-title">Categorías</h2>
+          <div class="helper">Administración de categorías.</div>
         </div>
-        <a class="btn btn-primary" routerLink="/categorias/nuevo">Nueva categoria</a>
+        <a class="btn btn-primary" routerLink="/categorias/nuevo">Nueva categoría</a>
       </div>
 
       <div style="margin-bottom: 1rem;">
-        <input #busqueda type="text" class="input-busqueda" placeholder="Buscar categorias..." (input)="buscar(busqueda.value)" />
+        <input #busqueda type="text" class="input-busqueda" placeholder="Buscar categorías..." (input)="buscar(busqueda.value)" />
       </div>
 
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
       <div class="table-wrap" *ngIf="listadoFiltrado.length; else vacio">
         <table>
-          <thead><tr><th>Nombre</th><th>Descripcion</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Descripción</th><th>Acciones</th></tr></thead>
           <tbody>
             <tr *ngFor="let categoria of listadoFiltrado">
               <td>{{ categoria.nombre }}</td>
-              <td>{{ categoria.descripcion || 'Sin descripcion' }}</td>
+              <td>{{ categoria.descripcion || 'Sin descripción' }}</td>
               <td>
                 <div class="actions acciones-col">
                   <button class="btn btn-secondary btn-accion" (click)="editar(categoria.id!)">Editar</button>
@@ -40,8 +40,8 @@ import { CategoriasService } from '../../../core/services/categorias.service';
           </tbody>
         </table>
       </div>
-      <ng-template #vacio><div class="empty-state">No hay categorias registradas.</div></ng-template>
-      <app-confirm-dialog [visible]="confirmVisible" title="Eliminar categoria" [message]="'¿Deseas eliminar ' + categoriaSeleccionada?.nombre + '?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
+      <ng-template #vacio><div class="empty-state">No hay categorías registradas.</div></ng-template>
+      <app-confirm-dialog [visible]="confirmVisible" title="Eliminar categoría" [message]="'¿Estás seguro de que deseas eliminar esta categoría?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
     </section>
   `,
 })
@@ -62,7 +62,7 @@ export class CategoriasListComponent implements OnInit {
         this.listadoCompleto = data;
         this.listadoFiltrado = data;
       },
-      error: () => (this.mensajeError = 'No fue posible cargar las categorias.'),
+      error: () => (this.mensajeError = 'No fue posible cargar las categorías.'),
     });
   }
 
@@ -82,8 +82,8 @@ export class CategoriasListComponent implements OnInit {
   eliminar(): void {
     if (!this.categoriaSeleccionada?.id) return;
     this.service.eliminar(this.categoriaSeleccionada.id).subscribe({
-      next: () => { this.confirmVisible = false; this.mensajeExito = 'Categoria eliminada correctamente.'; this.cargar(); },
-      error: () => (this.mensajeError = 'No fue posible eliminar la categoria.'),
+      next: () => { this.confirmVisible = false; this.mensajeExito = 'Categoría eliminada correctamente.'; this.cargar(); },
+      error: () => (this.mensajeError = 'No fue posible eliminar la categoría.'),
     });
   }
 }

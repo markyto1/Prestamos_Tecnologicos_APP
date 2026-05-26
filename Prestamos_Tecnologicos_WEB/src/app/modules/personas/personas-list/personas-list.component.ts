@@ -32,9 +32,9 @@ import { Persona } from '../../../core/models/persona.model';
             <tr>
               <th>Código</th>
               <th>Nombre</th>
-              <th>Identificacion</th>
+              <th>Identificación</th>
               <th>Correo</th>
-              <th>Telefono</th>
+              <th>Teléfono</th>
               <th>Tipo</th>
               <th>Estado</th>
               <th>Acciones</th>
@@ -71,7 +71,7 @@ import { Persona } from '../../../core/models/persona.model';
       <app-confirm-dialog
         [visible]="confirmVisible"
         [title]="'Eliminar persona'"
-        [message]="'¿Deseas eliminar a ' + personaSeleccionada?.nombre + ' ' + personaSeleccionada?.apellido + '?'"
+        [message]="'¿Estás seguro de que deseas eliminar esta persona?'"
         (confirm)="eliminar()"
         (cancel)="confirmVisible = false"
       ></app-confirm-dialog>
@@ -134,7 +134,11 @@ export class PersonasListComponent implements OnInit {
         this.mensajeError = '';
         this.cargar();
       },
-      error: () => {
+      error: (err) => {
+        if (err.status === 400 && err.error?.error) {
+          alert(err.error.error);
+          return;
+        }
         this.mensajeError = 'No fue posible eliminar la persona.';
       },
     });

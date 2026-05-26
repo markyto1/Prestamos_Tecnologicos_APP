@@ -33,6 +33,7 @@ CREATE TABLE equipos (
 	nombre VARCHAR(100) NOT NULL,
 	codigo_serial VARCHAR(80) UNIQUE NOT NULL,
 	categoria_id INTEGER REFERENCES categorias(id) ON DELETE SET NULL,
+	stock INTEGER NOT NULL DEFAULT 1,
 	estado VARCHAR(20) NOT NULL DEFAULT 'disponible'
 		CHECK (estado IN ('disponible', 'prestado', 'mantenimiento', 'dado_de_baja')),
 	descripcion TEXT,
@@ -61,10 +62,10 @@ CREATE TABLE plantillas_prestamo (
 );
 
 INSERT INTO personas (codigo, nombre, apellido, identificacion, correo, telefono, tipo_persona, activo) VALUES
-('PER-001', 'Ana', 'Gomez', '10000001', 'ana.gomez@correo.com', '3001111111', 'estudiante', TRUE),
-('PER-002', 'Luis', 'Perez', '10000002', 'luis.perez@correo.com', '3002222222', 'docente', TRUE),
-('PER-003', 'Maria', 'Rodriguez', '10000003', 'maria.rodriguez@correo.com', '3003333333', 'administrativo', TRUE),
-('PER-004', 'Carlos', 'Lopez', '10000004', 'carlos.lopez@correo.com', '3004444444', 'estudiante', TRUE);
+('001', 'Ana', 'Gomez', '10000001', 'ana.gomez@correo.com', '3001111111', 'estudiante', TRUE),
+('002', 'Luis', 'Perez', '10000002', 'luis.perez@correo.com', '3002222222', 'docente', TRUE),
+('003', 'Maria', 'Rodriguez', '10000003', 'maria.rodriguez@correo.com', '3003333333', 'administrativo', TRUE),
+('004', 'Carlos', 'Lopez', '10000004', 'carlos.lopez@correo.com', '3004444444', 'estudiante', TRUE);
 
 INSERT INTO categorias (nombre, descripcion) VALUES
 ('Portatil', 'Equipos portatiles para labores academicas'),
@@ -72,11 +73,11 @@ INSERT INTO categorias (nombre, descripcion) VALUES
 ('Accesorio', 'Cargadores, cables y perifericos'),
 ('Proyector', 'Equipos de apoyo para presentaciones');
 
-INSERT INTO equipos (nombre, codigo_serial, categoria_id, estado, descripcion) VALUES
-('Portatil Lenovo ThinkPad', 'SER-PT-001', 1, 'disponible', 'Equipo para prestamos de corto plazo'),
-('Tablet Samsung Tab A', 'SER-TB-002', 2, 'prestado', 'Tablet para actividades de clase'),
-('Cargador Universal', 'SER-AC-003', 3, 'disponible', 'Cargador con varios conectores'),
-('Proyector Epson', 'SER-PR-004', 4, 'mantenimiento', 'Proyector para sala de reuniones');
+INSERT INTO equipos (nombre, codigo_serial, categoria_id, stock, estado, descripcion) VALUES
+('Portatil Lenovo ThinkPad', 'SER-PT-001', 1, 5, 'disponible', 'Equipo para prestamos de corto plazo'),
+('Tablet Samsung Tab A', 'SER-TB-002', 2, 2, 'prestado', 'Tablet para actividades de clase'),
+('Cargador Universal', 'SER-AC-003', 3, 10, 'disponible', 'Cargador con varios conectores'),
+('Proyector Epson', 'SER-PR-004', 4, 1, 'mantenimiento', 'Proyector para sala de reuniones');
 
 INSERT INTO prestamos (persona_id, equipo_id, fecha_prestamo, fecha_devolucion_esperada, fecha_devolucion_real, estado, observaciones) VALUES
 (1, 2, NOW() - INTERVAL '2 days', CURRENT_DATE + INTERVAL '5 days', NULL, 'activo', 'Prestamo para actividad de aula'),

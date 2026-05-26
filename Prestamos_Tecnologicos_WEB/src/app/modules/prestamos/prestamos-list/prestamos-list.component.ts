@@ -11,14 +11,14 @@ import { PrestamosService } from '../../../core/services/prestamos.service';
     <section class="surface panel card-principal">
       <div class="toolbar">
         <div>
-          <h2 class="section-title">Prestamos</h2>
-          <div class="helper">Registro central de prestamos activos y cerrados.</div>
+          <h2 class="section-title">Préstamos</h2>
+          <div class="helper">Registro central de préstamos activos y cerrados.</div>
         </div>
-        <a class="btn btn-primary" routerLink="/prestamos/nuevo">Nuevo prestamo</a>
+        <a class="btn btn-primary" routerLink="/prestamos/nuevo">Nuevo préstamo</a>
       </div>
 
       <div style="margin-bottom: 1rem;">
-        <input #busqueda type="text" class="input-busqueda" placeholder="Buscar prestamos..." (input)="buscar(busqueda.value)" />
+        <input #busqueda type="text" class="input-busqueda" placeholder="Buscar préstamos..." (input)="buscar(busqueda.value)" />
       </div>
 
       <p class="alert alert-success" *ngIf="mensajeExito">{{ mensajeExito }}</p>
@@ -30,9 +30,9 @@ import { PrestamosService } from '../../../core/services/prestamos.service';
             <tr>
               <th>Persona</th>
               <th>Equipo</th>
-              <th>Prestamo</th>
-              <th>Devolucion esperada</th>
-              <th>Devolucion real</th>
+              <th>Préstamo</th>
+              <th>Devolución esperada</th>
+              <th>Devolución real</th>
               <th>Estado</th>
               <th class="actions-cell">Acciones</th>
             </tr>
@@ -82,10 +82,10 @@ import { PrestamosService } from '../../../core/services/prestamos.service';
         </table>
       </div>
 
-      <ng-template #vacio><div class="empty-state">No hay prestamos registrados.</div></ng-template>
+      <ng-template #vacio><div class="empty-state">No hay préstamos registrados.</div></ng-template>
 
-      <app-confirm-dialog [visible]="confirmVisible" title="Eliminar prestamo" confirmLabel="Eliminar" [message]="'¿Deseas eliminar el prestamo #' + prestamoSeleccionado?.id + '?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
-      <app-confirm-dialog [visible]="confirmVisibleDevolucion" title="Registrar devolucion" confirmLabel="Registrar devolución" [message]="mensajeConfirmacionDevolucion" (confirm)="confirmarDevolucion()" (cancel)="confirmVisibleDevolucion = false"></app-confirm-dialog>
+      <app-confirm-dialog [visible]="confirmVisible" title="Eliminar préstamo" confirmLabel="Eliminar" [message]="'¿Estás seguro de que deseas eliminar este préstamo?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
+      <app-confirm-dialog [visible]="confirmVisibleDevolucion" title="Registrar devolución" confirmLabel="Registrar devolución" [message]="mensajeConfirmacionDevolucion" (confirm)="confirmarDevolucion()" (cancel)="confirmVisibleDevolucion = false"></app-confirm-dialog>
     </section>
   `,
 })
@@ -119,7 +119,7 @@ export class PrestamosListComponent implements OnInit {
         this.listadoCompleto = data;
         this.listadoFiltrado = data;
       },
-      error: () => (this.mensajeError = 'No fue posible cargar los prestamos.'),
+      error: () => (this.mensajeError = 'No fue posible cargar los préstamos.'),
     });
   }
 
@@ -172,7 +172,7 @@ export class PrestamosListComponent implements OnInit {
       next: () => {
         this.confirmVisibleDevolucion = false;
         this.prestamoDevolucionSeleccionado = null;
-        this.mensajeExito = 'Devolución registrada correctamente';
+        this.mensajeExito = 'Devolución registrada correctamente.';
         this.mensajeError = '';
         this.cargar();
       },
@@ -222,11 +222,11 @@ export class PrestamosListComponent implements OnInit {
     this.service.eliminar(this.prestamoSeleccionado.id).subscribe({
       next: () => {
         this.confirmVisible = false;
-        this.mensajeExito = 'Prestamo eliminado correctamente.';
+        this.mensajeExito = 'Préstamo eliminado correctamente.';
         this.mensajeError = '';
         this.cargar();
       },
-      error: () => (this.mensajeError = 'No fue posible eliminar el prestamo.'),
+      error: () => (this.mensajeError = 'No fue posible eliminar el préstamo.'),
     });
   }
 }

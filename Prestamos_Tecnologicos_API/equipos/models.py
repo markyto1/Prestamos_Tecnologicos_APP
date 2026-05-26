@@ -21,6 +21,7 @@ class Equipo(models.Model):
     categoria = models.ForeignKey(Categoria, on_delete=models.SET_NULL, null=True, blank=True)
     estado = models.CharField(max_length=20, choices=ESTADO_CHOICES, default=ESTADO_DISPONIBLE)
     descripcion = models.TextField(blank=True, null=True)
+    stock = models.PositiveIntegerField(default=1)
     fecha_registro = models.DateTimeField(auto_now_add=True)
 
     class Meta:

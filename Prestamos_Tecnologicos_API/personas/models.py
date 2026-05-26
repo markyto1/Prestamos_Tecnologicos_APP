@@ -1,3 +1,4 @@
+from django.core.validators import RegexValidator
 from django.db import models
 
 
@@ -15,7 +16,11 @@ class Persona(models.Model):
     codigo = models.CharField(max_length=20, unique=True)
     nombre = models.CharField(max_length=100)
     apellido = models.CharField(max_length=100)
-    identificacion = models.CharField(max_length=20, unique=True)
+    identificacion = models.CharField(
+        max_length=20,
+        unique=True,
+        validators=[RegexValidator(r'^\d+$', 'Solo se permiten números')],
+    )
     correo = models.EmailField(unique=True)
     telefono = models.CharField(max_length=20, blank=True, null=True)
     tipo_persona = models.CharField(max_length=20, choices=TIPO_CHOICES)

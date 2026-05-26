@@ -10,7 +10,7 @@ import { EquiposService } from '../../../core/services/equipos.service';
   template: `
     <section class="surface panel card-principal">
       <div class="toolbar">
-        <div><h2 class="section-title">Equipos</h2><div class="helper">Inventario tecnologico disponible para prestamo.</div></div>
+        <div><h2 class="section-title">Equipos</h2><div class="helper">Inventario de equipos tecnológicos.</div></div>
         <a class="btn btn-primary" routerLink="/equipos/nuevo">Nuevo equipo</a>
       </div>
 
@@ -22,20 +22,22 @@ import { EquiposService } from '../../../core/services/equipos.service';
       <p class="alert alert-error" *ngIf="mensajeError">{{ mensajeError }}</p>
       <div class="table-wrap" *ngIf="listadoFiltrado.length; else vacio">
         <table>
-          <thead><tr><th>Nombre</th><th>Serial</th><th>Categoria</th><th>Estado</th><th>Acciones</th></tr></thead>
+          <thead><tr><th>Nombre</th><th>Serial</th><th>Categoría</th><th>Stock</th><th>Prestados</th><th>Estado</th><th>Acciones</th></tr></thead>
           <tbody>
             <tr *ngFor="let equipo of listadoFiltrado">
               <td>{{ equipo.nombre }}</td>
               <td>{{ equipo.codigo_serial }}</td>
-              <td>{{ equipo.categoria_nombre || 'Sin categoria' }}</td>
-              <td><span class="badge" [class.badge-success]="equipo.estado === 'disponible'" [class.badge-warning]="equipo.estado !== 'disponible'">{{ equipo.estado }}</span></td>
+              <td>{{ equipo.categoria_nombre || 'Sin categoría' }}</td>
+              <td>{{ equipo.stock ?? 0 }}</td>
+              <td>{{ equipo.prestados ?? 0 }}</td>
+              <td><span class="badge" [class.badge-success]="equipo.estado === 'disponible'" [class.badge-warning]="equipo.estado !== 'disponible'">{{ equipo.estado === 'disponible' ? 'Disponible' : equipo.estado === 'prestado' ? 'Prestado' : equipo.estado === 'mantenimiento' ? 'En mantenimiento' : 'Dado de baja' }}</span></td>
               <td><div class="actions acciones-col"><button class="btn btn-secondary btn-accion" (click)="editar(equipo.id!)">Editar</button><button class="btn btn-danger btn-accion" (click)="pedirEliminar(equipo)">Eliminar</button></div></td>
             </tr>
           </tbody>
         </table>
       </div>
       <ng-template #vacio><div class="empty-state">No hay equipos registrados.</div></ng-template>
-      <app-confirm-dialog [visible]="confirmVisible" title="Eliminar equipo" [message]="'¿Deseas eliminar ' + equipoSeleccionado?.nombre + '?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
+        <app-confirm-dialog [visible]="confirmVisible" title="Eliminar equipo" [message]="'¿Estás seguro de que deseas eliminar este equipo?'" (confirm)="eliminar()" (cancel)="confirmVisible = false"></app-confirm-dialog>
     </section>
   `,
 })
@@ -74,6 +76,15 @@ export class EquiposListComponent implements OnInit {
   pedirEliminar(equipo: Equipo): void { this.equipoSeleccionado = equipo; this.confirmVisible = true; }
   eliminar(): void {
     if (!this.equipoSeleccionado?.id) return;
-    this.service.eliminar(this.equipoSeleccionado.id).subscribe({ next: () => { this.confirmVisible = false; this.mensajeExito = 'Equipo eliminado correctamente.'; this.cargar(); }, error: () => (this.mensajeError = 'No fue posible eliminar el equipo.') });
+    this.service.eliminar(this.equipoSeleccionado.id).subscribe({
+      next: () => { this.confirmVisible = false; this.mensajeExito = 'Equipo eliminado correctamente.'; this.mensajeError = ''; this.cargar(); },
+      error: (err) => {
+        if (err.status === 400 && err.error?.error) {
+          alert(err.error.error);
+          return;
+        }
+        this.mensajeError = 'No fue posible eliminar el equipo.';
+      },
+    });
   }
 }

@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 
 import { Equipo } from '../models/equipo.model';
 
@@ -28,5 +29,15 @@ export class EquiposService {
 
   eliminar(id: number): Observable<void> {
     return this.http.delete<void>(`${this.baseUrl}${id}/`);
+  }
+
+  verificarSerial(serial: string, idExcluir?: number): Observable<boolean> {
+    if (!serial) {
+      return new Observable<boolean>((sub) => { sub.next(false); sub.complete(); });
+    }
+    return this.http.get<Equipo[]>(`${this.baseUrl}?codigo_serial=${encodeURIComponent(serial)}`)
+      .pipe(map(equipos =>
+        equipos.some(e => e.codigo_serial === serial && e.id !== idExcluir)
+      ));
   }
 }

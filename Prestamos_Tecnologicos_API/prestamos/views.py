@@ -16,6 +16,7 @@ from rest_framework.viewsets import ModelViewSet
 
 from .models import Prestamo
 from .serializers import PrestamoSerializer, PrestamoUpdateSerializer
+from equipos.models import Equipo
 
 
 class PrestamoViewSet(ModelViewSet):
@@ -47,6 +48,30 @@ class PrestamoViewSet(ModelViewSet):
         serializer.instance.refresh_from_db()
         return Response(self.get_serializer(serializer.instance).data)
 
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+
+        equipo_val = serializer.validated_data.get('equipo')
+        with transaction.atomic():
+            # validated_data may contain the Equipo instance or the PK
+            if isinstance(equipo_val, Equipo):
+                equipo = Equipo.objects.select_for_update().get(pk=equipo_val.pk)
+            else:
+                equipo = Equipo.objects.select_for_update().get(pk=equipo_val)
+            if getattr(equipo, 'stock', 0) <= 0:
+                return Response({'detail': 'No hay stock disponible para este equipo.'}, status=status.HTTP_400_BAD_REQUEST)
+
+            # create prestamo
+            prestamo = serializer.save()
+
+            # decrement stock and update estado
+            equipo.stock = max(0, equipo.stock - 1)
+            equipo.estado = equipo.ESTADO_PRESTADO if equipo.stock == 0 else equipo.ESTADO_DISPONIBLE
+            equipo.save(update_fields=['stock', 'estado'])
+
+        return Response(self.get_serializer(prestamo).data, status=status.HTTP_201_CREATED)
+
     def partial_update(self, request, *args, **kwargs):
         instance = self.get_object()
         serializer = self.get_serializer(instance, data=request.data, partial=True)
@@ -68,8 +93,10 @@ class PrestamoViewSet(ModelViewSet):
             prestamo.save(update_fields=['fecha_devolucion_real', 'estado'])
 
             equipo = prestamo.equipo
-            equipo.estado = equipo.ESTADO_DISPONIBLE
-            equipo.save(update_fields=['estado'])
+            # increment stock and update estado
+            equipo.stock = (equipo.stock or 0) + 1
+            equipo.estado = equipo.ESTADO_DISPONIBLE if equipo.stock > 0 else equipo.estado
+            equipo.save(update_fields=['stock', 'estado'])
 
         prestamo.refresh_from_db()
         serializer = self.get_serializer(prestamo)
@@ -133,7 +160,7 @@ class PrestamoViewSet(ModelViewSet):
             return valor.strftime('%d/%m/%Y')
 
         def texto_seguro(valor):
-            return valor or 'Sin observaciones'
+            return valor or 'Sin observaciones.'
 
         def texto_parrafo(valor):
             return escape(str(valor))
@@ -150,13 +177,13 @@ class PrestamoViewSet(ModelViewSet):
             Paragraph('DATOS DEL PRÉSTAMO', section_style),
             Paragraph(texto_parrafo(f'Número de préstamo: {prestamo.id}'), body_style),
             Paragraph(texto_parrafo(f'Estado: {prestamo.estado}'), body_style),
-            Paragraph(texto_parrafo(f'Fecha de préstamo: {formato_fecha(prestamo.fecha_prestamo)}'), body_style),
+            Paragraph(texto_parrafo(f'Fecha del préstamo: {formato_fecha(prestamo.fecha_prestamo)}'), body_style),
             Paragraph(texto_parrafo(f'Fecha esperada de devolución: {formato_fecha(prestamo.fecha_devolucion_esperada)}'), body_style),
             Paragraph(texto_parrafo(f'Fecha real de devolución: {formato_fecha(prestamo.fecha_devolucion_real)}'), body_style),
             Paragraph('DATOS DE LA PERSONA', section_style),
             Paragraph(texto_parrafo(f'Nombre completo: {persona.nombre} {persona.apellido}'), body_style),
-            Paragraph(texto_parrafo(f'Identificación: {persona.identificacion}'), body_style),
-            Paragraph(texto_parrafo(f'Tipo: {persona.tipo_persona}'), body_style),
+            Paragraph(texto_parrafo(f'Código de identificación: {persona.identificacion}'), body_style),
+            Paragraph(texto_parrafo(f'Tipo de persona: {persona.tipo_persona}'), body_style),
             Paragraph(texto_parrafo(f'Correo: {persona.correo}'), body_style),
             Paragraph(texto_parrafo(f'Teléfono: {persona.telefono or "Sin teléfono"}'), body_style),
             Paragraph('DATOS DEL EQUIPO', section_style),

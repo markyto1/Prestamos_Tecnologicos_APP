@@ -10,4 +10,6 @@ export interface Equipo {
   estado: 'disponible' | 'prestado' | 'mantenimiento' | 'dado_de_baja';
   descripcion?: string | null;
   fecha_registro?: string;
+  stock?: number;
+  prestados?: number;
 }
